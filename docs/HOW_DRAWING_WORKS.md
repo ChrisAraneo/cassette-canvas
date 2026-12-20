@@ -33,12 +33,15 @@ covers.
 
 1. reads the logical pixel under it;
 2. adds glow where a pixel within 2 canvas pixels is brighter (flat areas do
-   not change);
-3. darkens the bottom of each pixel row (scanline);
+   not change), unless the display was created with `glow: false`;
+3. darkens the bottom of each pixel row (scanline), unless the display was
+   created with `scanlines: false`;
 4. adds film grain, which changes 24 times per second, and a fixed surface
    texture.
 
 The strength of each effect is a constant in `libs/engine/src/crt/consts.ts`.
+`tryCreateDisplay` writes those constants into the source of the shader before it
+compiles it, and writes 0 for an effect the settings turn off.
 
 Everything before the WebGL calls is pure and unit-tested. The WebGL calls are
 the only side effects. Each one runs through `runEffect` in `drawCrt`.

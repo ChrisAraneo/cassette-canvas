@@ -2,8 +2,8 @@ import { match } from 'ts-pattern';
 import { describe, expect, it } from 'vitest';
 
 import { CRT_UNIFORM_NAMES } from '../consts';
+import { createFragmentShaderSource } from './create-fragment-shader-source';
 import { findCrtUniforms } from './find-crt-uniforms';
-import { FRAGMENT_SHADER_SOURCE } from './fragment-shader-source';
 
 const PROGRAM = Object.freeze({ name: 'program' });
 
@@ -33,11 +33,9 @@ describe('findCrtUniforms', () => {
   });
 
   it('should name only the uniforms the fragment shader declares when it looks them up', () => {
-    expect(FRAGMENT_SHADER_SOURCE).toContain(
-      `uniform float ${CRT_UNIFORM_NAMES.time};`,
-    );
-    expect(FRAGMENT_SHADER_SOURCE).toContain(
-      `uniform sampler2D ${CRT_UNIFORM_NAMES.frame};`,
-    );
+    const source = createFragmentShaderSource({ scanlines: true, glow: true });
+
+    expect(source).toContain(`uniform float ${CRT_UNIFORM_NAMES.time};`);
+    expect(source).toContain(`uniform sampler2D ${CRT_UNIFORM_NAMES.frame};`);
   });
 });

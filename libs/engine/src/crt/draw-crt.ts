@@ -9,8 +9,10 @@ import type { CrtPicture } from './types/crt-picture';
  * Draws a frame on the canvas with the monitor effect:
  *
  * - each logical pixel becomes a sharp `pixelSize` square;
- * - bright pixels glow up to 2 canvas pixels outward;
- * - each pixel row has a darker scanline at its bottom;
+ * - bright pixels glow up to 2 canvas pixels outward, unless the monitor was
+ *   set up without the glow;
+ * - each pixel row has a darker scanline at its bottom, unless the monitor was
+ *   set up without the scanlines;
  * - film grain (animated by `time`, in milliseconds) and a fixed surface
  *   texture are added on top.
  *

@@ -1,5 +1,5 @@
 import { runEffect } from '@cassette-canvas/common';
-import { keys, noop, size } from 'lodash-es';
+import { keys, last, noop, size } from 'lodash-es';
 import { describe, expect, it } from 'vitest';
 
 import { CRT_CONTEXT_ATTRIBUTES } from '../crt/consts';
@@ -32,6 +32,10 @@ const PIXEL_SIZE = 4;
 
 const SPRITE_SIZE = 8;
 
+const NO_SCANLINES = 'const float SCANLINE_DEPTH = 0.0000;';
+
+const NO_GLOW = 'const float GLOW_STRENGTH = 0.0000;';
+
 const createSettings = (): DisplaySettings => ({
   colors: COLORS,
   pixelSize: PIXEL_SIZE,
@@ -40,11 +44,14 @@ const createSettings = (): DisplaySettings => ({
 
 const SETTINGS = Object.freeze(createSettings());
 
-const createContext = (compiles: boolean): WebGLRenderingContext =>
+const createContext = (
+  compiles: boolean,
+  sources: string[] = [],
+): WebGLRenderingContext =>
   ({
     createProgram: () => ({ name: 'program' }),
     createShader: () => ({ name: 'shader' }),
-    shaderSource: noop,
+    shaderSource: (_: unknown, source: string) => sources.push(source),
     compileShader: noop,
     getShaderParameter: () => compiles,
     attachShader: noop,
@@ -70,6 +77,18 @@ const createCanvas = (
     getContext: (...values: unknown[]) =>
       runEffect(context, () => requests.push(values)),
   }) as unknown as HTMLCanvasElement;
+
+const createFragmentSource = (
+  changes: Partial<DisplaySettings>,
+): string | undefined =>
+  last(
+    runEffect<string[]>([], (sources) =>
+      tryCreateDisplay(createCanvas(createContext(true, sources)), {
+        ...SETTINGS,
+        ...changes,
+      }),
+    ),
+  );
 
 describe('tryCreateDisplay', () => {
   it('should return the logical pixels of the canvas when every part is ready', () => {
@@ -135,6 +154,38 @@ describe('tryCreateDisplay', () => {
     });
 
     expect(display?.fps).toBe(30);
+  });
+
+  it('should draw the scanlines and the glow when the settings name neither', () => {
+    expect(createFragmentSource({})).not.toContain(NO_SCANLINES);
+    expect(createFragmentSource({})).not.toContain(NO_GLOW);
+  });
+
+  it('should draw only the glow when the settings turn the scanlines off', () => {
+    expect(createFragmentSource({ scanlines: false })).toContain(NO_SCANLINES);
+    expect(createFragmentSource({ scanlines: false })).not.toContain(NO_GLOW);
+  });
+
+  it('should draw only the scanlines when the settings turn the glow off', () => {
+    expect(createFragmentSource({ glow: false })).not.toContain(NO_SCANLINES);
+    expect(createFragmentSource({ glow: false })).toContain(NO_GLOW);
+  });
+
+  it('should draw neither when the settings turn both off', () => {
+    const source = createFragmentSource({ scanlines: false, glow: false });
+
+    expect(source).toContain(NO_SCANLINES);
+    expect(source).toContain(NO_GLOW);
+  });
+
+  it('should return a display when the settings turn the scanlines and the glow off', () => {
+    const display = tryCreateDisplay(createCanvas(createContext(true)), {
+      ...SETTINGS,
+      scanlines: false,
+      glow: false,
+    });
+
+    expect(display?.crt).toBeDefined();
   });
 
   it('should return a display that has drawn nothing yet when it creates one', () => {

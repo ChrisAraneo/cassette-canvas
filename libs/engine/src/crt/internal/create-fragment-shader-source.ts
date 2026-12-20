@@ -9,9 +9,14 @@ import {
   SURFACE_AMOUNT,
   SURFACE_SCALE,
 } from '../consts';
+import type { CrtEffects } from '../types/crt-effects';
+import { computeCrtEffectStrength } from './compute-crt-effect-strength';
 import { formatGlslFloat } from './format-glsl-float';
 
-export const FRAGMENT_SHADER_SOURCE = `
+export const createFragmentShaderSource = ({
+  scanlines,
+  glow,
+}: CrtEffects): string => `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
@@ -24,10 +29,10 @@ uniform vec2 ${CRT_UNIFORM_NAMES.canvasSize};
 uniform float ${CRT_UNIFORM_NAMES.pixelSize};
 uniform float ${CRT_UNIFORM_NAMES.time};
 
-const float GLOW_STRENGTH = ${formatGlslFloat(GLOW_STRENGTH)};
+const float GLOW_STRENGTH = ${formatGlslFloat(computeCrtEffectStrength(GLOW_STRENGTH, glow))};
 const float GLOW_THRESHOLD = ${formatGlslFloat(GLOW_THRESHOLD)};
 const int GLOW_REACH = ${GLOW_REACH};
-const float SCANLINE_DEPTH = ${formatGlslFloat(SCANLINE_DEPTH)};
+const float SCANLINE_DEPTH = ${formatGlslFloat(computeCrtEffectStrength(SCANLINE_DEPTH, scanlines))};
 const float GRAIN_AMOUNT = ${formatGlslFloat(GRAIN_AMOUNT)};
 const float GRAIN_RATE = ${formatGlslFloat(GRAIN_RATE)};
 const float SURFACE_AMOUNT = ${formatGlslFloat(SURFACE_AMOUNT)};

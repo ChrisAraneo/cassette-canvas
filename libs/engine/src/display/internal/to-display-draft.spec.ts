@@ -1,4 +1,5 @@
-import { keys, noop, size } from 'lodash-es';
+import { runEffect } from '@cassette-canvas/common';
+import { keys, last, noop, size } from 'lodash-es';
 import { describe, expect, it } from 'vitest';
 
 import { COLOR_COUNT, EXTENDED_SHADE_COUNT } from '../../palette/consts';
@@ -36,6 +37,10 @@ const SCREEN_WIDTH = 192;
 
 const SCREEN_HEIGHT = 128;
 
+const NO_SCANLINES = 'const float SCANLINE_DEPTH = 0.0000;';
+
+const NO_GLOW = 'const float GLOW_STRENGTH = 0.0000;';
+
 const createCanvas = (): HTMLCanvasElement =>
   ({
     width: SCREEN_WIDTH * PIXEL_SIZE,
@@ -48,11 +53,11 @@ const createSettings = (): DisplaySettings => ({
   spriteSize: SPRITE_SIZE,
 });
 
-const createContext = (): WebGLRenderingContext =>
+const createContext = (sources: string[] = []): WebGLRenderingContext =>
   ({
     createProgram: () => ({ name: 'program' }),
     createShader: () => ({ name: 'shader' }),
-    shaderSource: noop,
+    shaderSource: (_: unknown, source: string) => sources.push(source),
     compileShader: noop,
     getShaderParameter: () => true,
     attachShader: noop,
@@ -67,6 +72,19 @@ const createContext = (): WebGLRenderingContext =>
     bufferData: noop,
     getUniformLocation: (_: unknown, name: string) => ({ name }),
   }) as unknown as WebGLRenderingContext;
+
+const createFragmentSource = (
+  changes: Partial<DisplaySettings>,
+): string | undefined =>
+  last(
+    runEffect<string[]>([], (sources) =>
+      toDisplayDraft({
+        canvas: createCanvas(),
+        settings: { ...createSettings(), ...changes },
+        context: createContext(sources),
+      }),
+    ),
+  );
 
 describe('toDisplayDraft', () => {
   it('should carry the size, the pixel size and the sprite size when it drafts a display', () => {
@@ -148,6 +166,34 @@ describe('toDisplayDraft', () => {
         context: createContext(),
       }).fps,
     ).toBe(FRAME_RATE);
+  });
+
+  it('should draw the scanlines and the glow when the settings name neither', () => {
+    expect(createFragmentSource({})).not.toContain(NO_SCANLINES);
+    expect(createFragmentSource({})).not.toContain(NO_GLOW);
+  });
+
+  it('should draw the scanlines and the glow when the settings turn both on', () => {
+    expect(createFragmentSource({ scanlines: true, glow: true })).toBe(
+      createFragmentSource({}),
+    );
+  });
+
+  it('should draw only the glow when the settings turn the scanlines off', () => {
+    expect(createFragmentSource({ scanlines: false })).toContain(NO_SCANLINES);
+    expect(createFragmentSource({ scanlines: false })).not.toContain(NO_GLOW);
+  });
+
+  it('should draw only the scanlines when the settings turn the glow off', () => {
+    expect(createFragmentSource({ glow: false })).not.toContain(NO_SCANLINES);
+    expect(createFragmentSource({ glow: false })).toContain(NO_GLOW);
+  });
+
+  it('should draw neither when the settings turn both off', () => {
+    const source = createFragmentSource({ scanlines: false, glow: false });
+
+    expect(source).toContain(NO_SCANLINES);
+    expect(source).toContain(NO_GLOW);
   });
 
   it('should have drawn nothing yet when it drafts a display', () => {

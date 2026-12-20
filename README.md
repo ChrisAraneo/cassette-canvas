@@ -17,7 +17,8 @@
 - Large retro pixels.
 - Dynamic lighting and shadows.
 - HUD: text, windows, buttons, text fields, tabs, panels, dividers, scrolling lists.
-- Retro monitor effect: soft glow, scanlines, film grain, surface texture.
+- Retro monitor effect: soft glow, scanlines, film grain, surface texture. The
+  glow and the scanlines can each be turned off.
 
 ## Installation
 

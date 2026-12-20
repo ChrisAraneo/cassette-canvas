@@ -11,7 +11,10 @@ export const toDisplayDraft = ({
   context,
 }: DisplayContext): DisplayDraft => ({
   context,
-  crt: tryCreateCrt(context),
+  crt: tryCreateCrt(context, {
+    scanlines: settings.scanlines ?? true,
+    glow: settings.glow ?? true,
+  }),
   palette: createPalette(settings.colors),
   pixelSize: settings.pixelSize,
   spriteSize: settings.spriteSize,

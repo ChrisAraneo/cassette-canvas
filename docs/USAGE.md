@@ -67,6 +67,28 @@ const placed = patchSprite(moved, 'heart', { row: 40, column: 60 });
 It defaults to `DEFAULT_MAX_FPS` (640), which is above any monitor's refresh
 rate, so by default every frame is drawn.
 
+Two more settings turn off parts of the monitor effect. Both are optional and
+`true` by default:
+
+- `scanlines` draws the CRT lines: the darker line at the bottom of each pixel
+  row.
+- `glow` makes bright pixels glow.
+
+Pass `false` to turn one off:
+
+```ts
+const plainDisplay = tryCreateDisplay(canvas, {
+  colors: COLORS, // the 16 base colors, as above
+  pixelSize: 4,
+  spriteSize: 8,
+  scanlines: false,
+  glow: false,
+});
+```
+
+The two do not depend on each other, and the film grain and the surface texture
+stay on either way. A display keeps the settings it was created with.
+
 Draw the screen once per animation frame. Pass the time in milliseconds; it
 animates the film grain. Keep the display `drawScreen` returns and pass it to
 the next frame: it carries the time of the last frame it drew, and that is how

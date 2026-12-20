@@ -1,28 +1,28 @@
 # API
 
-| Function                                                            | What it does                                                          |
-| ------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `tryCreateDisplay(canvas, { colors, pixelSize, spriteSize, fps? })` | Creates a display, or returns `undefined`                             |
-| `drawScreen(display, screen, time)`                                 | Draws the screen, or skips the frame, and returns the display to keep |
-| `createScreen(background?, ambient?)`                               | Creates an empty screen (transparent, ambient `0` by default)         |
-| `addSprite(screen, id, sprite, row, column)`                        | Adds a sprite on top, replacing any sprite with the same id           |
-| `patchSprite(screen, id, { sprite?, row?, column?, castsShadow? })` | Changes a sprite's image (animation), position, or shadow             |
-| `patchSpriteByOffset(screen, id, rowOffset, columnOffset)`          | Moves a sprite by an offset                                           |
-| `removeSprite(screen, id)`                                          | Removes a sprite                                                      |
-| `findSprite(screen, id)`                                            | Returns a sprite, or `undefined`                                      |
-| `addLight(screen, id, { row, column, radius, intensity })`          | Adds a light, replacing any light with the same id                    |
-| `patchLight(screen, id, { row?, column?, radius?, intensity? })`    | Changes a light                                                       |
-| `patchLightByOffset(screen, id, rowOffset, columnOffset)`           | Moves a light by an offset                                            |
-| `removeLight(screen, id)`                                           | Removes a light                                                       |
-| `findLight(screen, id)`                                             | Returns a light, or `undefined`                                       |
-| `patchAmbient(screen, ambient)`                                     | Sets the ambient light                                                |
-| `toSprite(rows, legend)`                                            | Builds a sprite from text art                                         |
-| `toPixel(color, shade)`                                             | Returns a pixel value                                                 |
-| `isPixel(value)`                                                    | Returns `true` when a value is a pixel                                |
-| `toExtendedPixel(color, extendedShade)`                             | Returns an extended pixel                                             |
-| `toLitPixel(pixel, shadeOffset)`                                    | Returns the extended pixel a pixel shows under light                  |
-| `createPalette(colors)`                                             | Returns the 512 palette colors, keyed by extended pixel               |
-| `computeFrame(screen, spriteSize, width, height)`                   | Returns the lit frame as extended pixels, without drawing (for tests) |
+| Function                                                                               | What it does                                                          |
+| -------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `tryCreateDisplay(canvas, { colors, pixelSize, spriteSize, fps?, scanlines?, glow? })` | Creates a display, or returns `undefined`                             |
+| `drawScreen(display, screen, time)`                                                    | Draws the screen, or skips the frame, and returns the display to keep |
+| `createScreen(background?, ambient?)`                                                  | Creates an empty screen (transparent, ambient `0` by default)         |
+| `addSprite(screen, id, sprite, row, column)`                                           | Adds a sprite on top, replacing any sprite with the same id           |
+| `patchSprite(screen, id, { sprite?, row?, column?, castsShadow? })`                    | Changes a sprite's image (animation), position, or shadow             |
+| `patchSpriteByOffset(screen, id, rowOffset, columnOffset)`                             | Moves a sprite by an offset                                           |
+| `removeSprite(screen, id)`                                                             | Removes a sprite                                                      |
+| `findSprite(screen, id)`                                                               | Returns a sprite, or `undefined`                                      |
+| `addLight(screen, id, { row, column, radius, intensity })`                             | Adds a light, replacing any light with the same id                    |
+| `patchLight(screen, id, { row?, column?, radius?, intensity? })`                       | Changes a light                                                       |
+| `patchLightByOffset(screen, id, rowOffset, columnOffset)`                              | Moves a light by an offset                                            |
+| `removeLight(screen, id)`                                                              | Removes a light                                                       |
+| `findLight(screen, id)`                                                                | Returns a light, or `undefined`                                       |
+| `patchAmbient(screen, ambient)`                                                        | Sets the ambient light                                                |
+| `toSprite(rows, legend)`                                                               | Builds a sprite from text art                                         |
+| `toPixel(color, shade)`                                                                | Returns a pixel value                                                 |
+| `isPixel(value)`                                                                       | Returns `true` when a value is a pixel                                |
+| `toExtendedPixel(color, extendedShade)`                                                | Returns an extended pixel                                             |
+| `toLitPixel(pixel, shadeOffset)`                                                       | Returns the extended pixel a pixel shows under light                  |
+| `createPalette(colors)`                                                                | Returns the 512 palette colors, keyed by extended pixel               |
+| `computeFrame(screen, spriteSize, width, height)`                                      | Returns the lit frame as extended pixels, without drawing (for tests) |
 
 Screen functions never change the screen you pass in. They return a new one.
 

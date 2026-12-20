@@ -15,10 +15,14 @@ import type { DisplaySettings } from './types/display-settings';
  *   default. `drawScreen` skips a frame that comes sooner than that, so the
  *   rate is never exceeded. Keep the display `drawScreen` returns: it
  *   carries the time of the last frame.
+ * - `scanlines`: whether the monitor effect draws the darker line at the
+ *   bottom of each pixel row, `true` by default.
+ * - `glow`: whether the monitor effect makes bright pixels glow, `true` by
+ *   default.
  *
  * The screen size in logical pixels is the canvas size divided by
- * `pixelSize`. The display draws with WebGL, and the monitor effect is
- * always on.
+ * `pixelSize`. The display draws with WebGL. The film grain and the surface
+ * texture of the monitor effect are always on.
  *
  * Returns `undefined` if the canvas has no WebGL context, the monitor effect
  * cannot be set up, a size is not a positive whole number, `fps` is not a

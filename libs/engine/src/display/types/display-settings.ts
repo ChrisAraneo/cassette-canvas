@@ -15,4 +15,13 @@ export interface DisplaySettings {
    * by default every frame is drawn.
    */
   readonly fps?: number;
+  /**
+   * Whether the monitor effect draws scanlines, the darker line at the bottom
+   * of each pixel row. Defaults to `true`.
+   */
+  readonly scanlines?: boolean;
+  /**
+   * Whether the monitor effect makes bright pixels glow. Defaults to `true`.
+   */
+  readonly glow?: boolean;
 }
